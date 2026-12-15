@@ -153,19 +153,41 @@ def _normalize_chapter_title(title: str) -> str:
     return re.sub(r"\s+", " ", cleaned).strip()
 
 
-def _render_paragraphs_html(paragraphs: list[str]) -> str:
-    """Render translated paragraphs into XHTML <p> elements."""
+def _render_paragraphs_html(
+    paragraphs: list[str],
+    chapter_illustrations: dict[int, list[str]] | None = None,
+) -> str:
+    """Render translated paragraphs into XHTML <p> elements, with optional inline illustrations."""
     rendered: list[str] = []
-    for para in paragraphs:
+
+    def _append_imgs(pos: int) -> None:
+        if not chapter_illustrations or pos not in chapter_illustrations:
+            return
+        for img_href in chapter_illustrations[pos]:
+            esc_href = html.escape(img_href, quote=True)
+            rendered.append(
+                '<div class="illustration" style="text-align: center; margin: 1.2em 0;">'
+                f'<img src="{esc_href}" alt="插图" style="max-width: 100%; height: auto;"/>'
+                "</div>"
+            )
+
+    _append_imgs(-1)
+    for idx, para in enumerate(paragraphs):
         if para == "":
             rendered.append("<p><br/></p>")
         else:
             escaped = html.escape(para, quote=False)
             rendered.append(f"<p>{escaped}</p>")
+        _append_imgs(idx)
     return "".join(rendered)
 
 
-def _update_chapter_xhtml(xhtml_text: str, title: str, paragraphs: list[str]) -> str:
+def _update_chapter_xhtml(
+    xhtml_text: str,
+    title: str,
+    paragraphs: list[str],
+    chapter_illustrations: dict[int, list[str]] | None = None,
+) -> str:
     """Replace <title>, <h1 ...>, and <section class="chapter-body"> in chapter XHTML."""
     escaped_title = html.escape(title, quote=False)
 
@@ -184,7 +206,7 @@ def _update_chapter_xhtml(xhtml_text: str, title: str, paragraphs: list[str]) ->
         flags=re.DOTALL,
     )
 
-    body_html = _render_paragraphs_html(paragraphs)
+    body_html = _render_paragraphs_html(paragraphs, chapter_illustrations)
     updated, count = re.subn(
         r'(<section\b[^>]*class="chapter-body"[^>]*>).*?(</section>)',
         lambda m: f"{m.group(1)}{body_html}{m.group(2)}",
@@ -224,7 +246,31 @@ def _build_toc_tree(
     return tree
 
 
-def _update_nav_xhtml(nav_path: Path, title_by_href: dict[str, str]) -> None:
+def _insert_extra_items(
+    flat_items: list[tuple[str, str]],
+    extra_inserts: list[tuple[str, str, str, str]] | None,
+) -> list[tuple[str, str]]:
+    """Insert (extra_href, extra_title) right after its anchor_href in flat TOC order."""
+    if not extra_inserts:
+        return flat_items
+
+    by_anchor: dict[str, list[tuple[str, str]]] = {}
+    for anchor_href, extra_href, _item_id, extra_title in extra_inserts:
+        by_anchor.setdefault(anchor_href, []).append((extra_href, extra_title))
+
+    merged: list[tuple[str, str]] = []
+    for href, title in flat_items:
+        merged.append((href, title))
+        if href in by_anchor:
+            merged.extend(by_anchor[href])
+    return merged
+
+
+def _update_nav_xhtml(
+    nav_path: Path,
+    title_by_href: dict[str, str],
+    extra_inserts: list[tuple[str, str, str, str]] | None = None,
+) -> None:
     """Update chapter titles and build a 2-level TOC tree inside EPUB/nav.xhtml."""
     if not nav_path.is_file() or not title_by_href:
         return
@@ -238,6 +284,7 @@ def _update_nav_xhtml(nav_path: Path, title_by_href: dict[str, str]) -> None:
     if not flat_items:
         return
 
+    flat_items = _insert_extra_items(flat_items, extra_inserts)
     tree = _build_toc_tree(flat_items)
     lines: list[str] = ["      <ol>"]
     for title, href, children in tree:
@@ -293,7 +340,11 @@ def _update_nav_xhtml(nav_path: Path, title_by_href: dict[str, str]) -> None:
     nav_path.write_text(updated, encoding="utf-8")
 
 
-def _update_toc_ncx(ncx_path: Path, title_by_href: dict[str, str]) -> None:
+def _update_toc_ncx(
+    ncx_path: Path,
+    title_by_href: dict[str, str],
+    extra_inserts: list[tuple[str, str, str, str]] | None = None,
+) -> None:
     """Update chapter titles and build a 2-level navMap inside toc.ncx."""
     if not ncx_path.is_file() or not title_by_href:
         return
@@ -312,6 +363,7 @@ def _update_toc_ncx(ncx_path: Path, title_by_href: dict[str, str]) -> None:
     if not flat_items:
         return
 
+    flat_items = _insert_extra_items(flat_items, extra_inserts)
     tree = _build_toc_tree(flat_items)
     lines: list[str] = ["  <navMap>"]
     np_idx = 1
@@ -579,11 +631,197 @@ def _write_epub_zip(staging_dir: Path, output_epub: Path) -> None:
             zf.write(full_path, rel, compress_type=zipfile.ZIP_DEFLATED)
 
 
+def _resolve_after_text(paragraphs: list[str], needle: str, ch_idx: str) -> int:
+    """Find the single paragraph index in paragraphs containing needle."""
+    matches = [i for i, p in enumerate(paragraphs) if needle in p]
+    if not matches:
+        raise ValueError(f"after_text {needle!r} not found in chapter {ch_idx}")
+    if len(matches) > 1:
+        raise ValueError(
+            f"after_text {needle!r} matched multiple paragraphs in chapter {ch_idx}: {matches}. "
+            "Please provide a slightly longer snippet."
+        )
+    return matches[0]
+
+
+def _build_extra_chapter_xhtml(
+    stem: str,
+    title: str,
+    paragraphs: list[str],
+    chapter_illustrations: dict[int, list[str]] | None = None,
+) -> str:
+    """Render a new extra chapter XHTML document."""
+    escaped_title = html.escape(title, quote=False)
+    body_html = _render_paragraphs_html(paragraphs, chapter_illustrations)
+    return (
+        "<?xml version='1.0' encoding='utf-8'?>\n"
+        "<!DOCTYPE html>\n"
+        '<html xmlns="http://www.w3.org/1999/xhtml" '
+        'xmlns:epub="http://www.idpf.org/2007/ops" '
+        'epub:prefix="z3998: http://www.daisy.org/z3998/2012/vocab/structure/#" '
+        'lang="zh-CN" xml:lang="zh-CN">'
+        f"<head><title>{escaped_title}</title></head>"
+        f'<body><h1 class="chapter-title" id="extra_{html.escape(stem, quote=True)}">{escaped_title}</h1>'
+        f'<section class="chapter-body">{body_html}</section></body></html>'
+    )
+
+
+def _apply_extra_chapters_to_opf(
+    staging_dir: Path,
+    extra_inserts: list[tuple[str, str, str, str]],
+) -> None:
+    """Register extra chapter XHTML files in content.opf manifest and spine."""
+    if not extra_inserts:
+        return
+
+    opf_path = staging_dir / "EPUB" / "content.opf"
+    if not opf_path.is_file():
+        return
+
+    opf_text = opf_path.read_text(encoding="utf-8")
+
+    # Map href -> item id in manifest
+    href_to_id: dict[str, str] = {}
+    for tag in re.findall(r"<item\b[^>]+>", opf_text):
+        h_m = re.search(r'\bhref="([^"]+)"', tag)
+        i_m = re.search(r'\bid="([^"]+)"', tag)
+        if h_m and i_m:
+            href_to_id[h_m.group(1)] = i_m.group(1)
+
+    manifest_lines: list[str] = []
+    by_anchor_id: dict[str, list[str]] = {}
+    for anchor_href, extra_href, item_id, _title in extra_inserts:
+        manifest_lines.append(
+            f'    <item href="{html.escape(extra_href, quote=True)}" '
+            f'media-type="application/xhtml+xml" id="{html.escape(item_id, quote=True)}"/>'
+        )
+        anchor_id = href_to_id.get(anchor_href)
+        if anchor_id:
+            by_anchor_id.setdefault(anchor_id, []).append(item_id)
+
+    manifest_block = "\n".join(manifest_lines) + "\n"
+    opf_text = re.sub(
+        r"(</manifest>)",
+        lambda m: f"{manifest_block}{m.group(1)}",
+        opf_text,
+        count=1,
+    )
+
+    for anchor_id, extra_ids in by_anchor_id.items():
+        spine_block = "".join(f'\n    <itemref idref="{html.escape(eid, quote=True)}"/>' for eid in extra_ids)
+        opf_text = re.sub(
+            rf'(<itemref\b[^>]*\bidref="{re.escape(anchor_id)}"[^>]*/?>)',
+            lambda m, sb=spine_block: f"{m.group(1)}{sb}",
+            opf_text,
+            count=1,
+        )
+
+    opf_path.write_text(opf_text, encoding="utf-8")
+
+
+def _load_illustrations_map(
+    illustrations_path: Path | None,
+    zh_dir: Path | None = None,
+    allowed_chapters: set[str] | None = None,
+) -> tuple[dict[str, dict[int, list[str]]], list[tuple[str, str, Path]]]:
+    """Load enabled illustrations from mapping JSON.
+
+    Supports either 'after_paragraph' (int, -1 for chapter start) or 'after_text' (substring).
+    Returns:
+        by_chapter: {chapter_stem: {after_paragraph: [epub_rel_href, ...]}}
+        files_to_embed: [(item_id, epub_rel_href, local_file_path), ...]
+    """
+    if illustrations_path is None:
+        return {}, []
+    if not illustrations_path.is_file():
+        raise FileNotFoundError(f"Illustrations mapping not found: {illustrations_path}")
+
+    data = json.loads(illustrations_path.read_text(encoding="utf-8"))
+    base_dir = illustrations_path.parent
+    by_chapter: dict[str, dict[int, list[str]]] = {}
+    files_to_embed: list[tuple[str, str, Path]] = []
+
+    for idx, entry in enumerate(data.get("illustrations", []), 1):
+        if not entry.get("enabled", False):
+            continue
+        ch_idx = entry.get("chapter_index")
+        after_para = entry.get("after_paragraph")
+        after_text = entry.get("after_text")
+        rel_img = entry.get("image")
+        if ch_idx is None or not rel_img:
+            continue
+        if allowed_chapters is not None and str(ch_idx) not in allowed_chapters:
+            continue
+
+        if after_para is None:
+            if not after_text or zh_dir is None:
+                continue
+            zh_file = zh_dir / f"{ch_idx}.json"
+            if not zh_file.is_file():
+                raise FileNotFoundError(f"Chapter JSON not found for after_text: {zh_file}")
+            zh_data = json.loads(zh_file.read_text(encoding="utf-8"))
+            after_para = _resolve_after_text(zh_data["paragraphs"], str(after_text), str(ch_idx))
+
+        img_path = base_dir / rel_img
+        if not img_path.is_file():
+            raise FileNotFoundError(f"Illustration file not found: {img_path}")
+
+        ext = img_path.suffix.lower()
+        item_id = f"illus-{idx:03d}"
+        epub_href = f"images/illus_{idx:03d}{ext}"
+        by_chapter.setdefault(str(ch_idx), {}).setdefault(int(after_para), []).append(epub_href)
+        files_to_embed.append((item_id, epub_href, img_path))
+
+    return by_chapter, files_to_embed
+
+
+def _apply_illustrations(
+    staging_dir: Path,
+    files_to_embed: list[tuple[str, str, Path]],
+) -> None:
+    """Copy illustration files into EPUB/images and register them in content.opf."""
+    if not files_to_embed:
+        return
+
+    epub_dir = staging_dir / "EPUB"
+    media_types = {
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".png": "image/png",
+        ".gif": "image/gif",
+        ".webp": "image/webp",
+    }
+
+    manifest_items: list[str] = []
+    for item_id, epub_href, src_path in files_to_embed:
+        dest_path = epub_dir / epub_href
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_path, dest_path)
+        mtype = media_types.get(src_path.suffix.lower(), "image/jpeg")
+        manifest_items.append(
+            f'    <item id="{item_id}" href="{html.escape(epub_href, quote=True)}" media-type="{mtype}"/>'
+        )
+
+    opf_path = epub_dir / "content.opf"
+    if opf_path.is_file():
+        opf_text = opf_path.read_text(encoding="utf-8")
+        block = "\n".join(manifest_items) + "\n"
+        opf_text = re.sub(
+            r"(</manifest>)",
+            lambda m: f"{block}{m.group(1)}",
+            opf_text,
+            count=1,
+        )
+        opf_path.write_text(opf_text, encoding="utf-8")
+
+
 def pack_epub(
     source_epub: Path,
     output_epub: Path,
     work_dir: Path,
     cover_path: Path | None = None,
+    illustrations_path: Path | None = None,
+    include_extras: bool = False,
 ) -> None:
     """Pack translated JSON files from work/zh/ into a new EPUB."""
     if not source_epub.is_file():
@@ -598,17 +836,33 @@ def pack_epub(
     if not zh_files:
         raise FileNotFoundError(f"No translated JSON files found in {zh_dir}")
 
+    # Determine which chapters will be included in this pack
+    packed_stems: set[str] = set()
+    for zf_path in zh_files:
+        d = json.loads(zf_path.read_text(encoding="utf-8"))
+        if d.get("source_file") or include_extras:
+            packed_stems.add(zf_path.stem)
+
+    by_chapter_illus, illus_files = _load_illustrations_map(
+        illustrations_path, zh_dir, allowed_chapters=packed_stems
+    )
+
     with tempfile.TemporaryDirectory(prefix="epub_pack_") as tmp_dir:
         staging_dir = Path(tmp_dir)
         with zipfile.ZipFile(source_epub, "r") as zf:
             zf.extractall(staging_dir)
 
         title_by_href: dict[str, str] = {}
+        href_by_stem: dict[str, str] = {}
+        extra_inserts: list[tuple[str, str, str, str]] = []
         applied_count = 0
 
         for zh_file in zh_files:
             data = json.loads(zh_file.read_text(encoding="utf-8"))
-            source_rel = data["source_file"]
+            source_rel = data.get("source_file")
+            if not source_rel and not include_extras:
+                continue
+
             zh_title = _normalize_chapter_title(data["title"])
             zh_paragraphs = data["paragraphs"]
 
@@ -621,16 +875,36 @@ def pack_epub(
                         f"ja={len(ja_data['paragraphs'])}, zh={len(zh_paragraphs)}"
                     )
 
-            target_xhtml = staging_dir / source_rel
-            if not target_xhtml.is_file():
-                raise FileNotFoundError(f"Target XHTML missing in EPUB: {source_rel}")
+            chap_illus = by_chapter_illus.get(zh_file.stem)
+            if source_rel:
+                target_xhtml = staging_dir / source_rel
+                if not target_xhtml.is_file():
+                    raise FileNotFoundError(f"Target XHTML missing in EPUB: {source_rel}")
 
-            orig_text = target_xhtml.read_text(encoding="utf-8")
-            new_text = _update_chapter_xhtml(orig_text, zh_title, zh_paragraphs)
-            target_xhtml.write_text(new_text, encoding="utf-8")
+                orig_text = target_xhtml.read_text(encoding="utf-8")
+                new_text = _update_chapter_xhtml(orig_text, zh_title, zh_paragraphs, chap_illus)
+                target_xhtml.write_text(new_text, encoding="utf-8")
 
-            href = Path(source_rel).name
-            title_by_href[href] = zh_title
+                href = Path(source_rel).name
+                title_by_href[href] = zh_title
+                href_by_stem[zh_file.stem] = href
+            else:
+                insert_after = str(data.get("insert_after", ""))
+                anchor_href = href_by_stem.get(insert_after)
+                if not anchor_href:
+                    raise ValueError(
+                        f"Cannot insert extra chapter {zh_file.name}: "
+                        f"insert_after={insert_after!r} not found in packed chapters"
+                    )
+                extra_href = f"extra_{zh_file.stem}.xhtml"
+                extra_id = f"extra_{zh_file.stem}"
+                extra_xhtml = _build_extra_chapter_xhtml(
+                    zh_file.stem, zh_title, zh_paragraphs, chap_illus
+                )
+                (staging_dir / "EPUB" / extra_href).write_text(extra_xhtml, encoding="utf-8")
+                extra_inserts.append((anchor_href, extra_href, extra_id, zh_title))
+                title_by_href[extra_href] = zh_title
+
             applied_count += 1
 
         _update_meta_files(staging_dir, work_dir / "meta_zh.json", title_by_href)
@@ -638,13 +912,40 @@ def pack_epub(
         if resolved_cover is not None:
             cover_name = _apply_cover(staging_dir, resolved_cover)
             _insert_cover_in_details(staging_dir, cover_name)
-        _update_nav_xhtml(staging_dir / "EPUB" / "nav.xhtml", title_by_href)
+        _apply_extra_chapters_to_opf(staging_dir, extra_inserts)
+        _apply_illustrations(staging_dir, illus_files)
+        _update_nav_xhtml(staging_dir / "EPUB" / "nav.xhtml", title_by_href, extra_inserts)
         for ncx_file in staging_dir.rglob("*.ncx"):
-            _update_toc_ncx(ncx_file, title_by_href)
+            _update_toc_ncx(ncx_file, title_by_href, extra_inserts)
 
         _write_epub_zip(staging_dir, output_epub)
 
-    print(f"Packed {applied_count} translated chapters -> {output_epub}")
+    extras_note = f", {len(extra_inserts)} extras" if extra_inserts else ""
+    illus_note = f", {len(illus_files)} illustrations" if illus_files else ""
+    print(f"Packed {applied_count} translated chapters ({applied_count - len(extra_inserts)} web{extras_note}{illus_note}) -> {output_epub}")
+
+
+def locate_text(query: str, work_dir: Path, chapter_index: str | None = None) -> None:
+    """Search work/zh JSON files for a snippet and print chapter_index and after_paragraph."""
+    zh_dir = work_dir / "zh"
+    if not zh_dir.is_dir():
+        raise FileNotFoundError(f"Translated directory not found: {zh_dir}")
+
+    files = [zh_dir / f"{chapter_index}.json"] if chapter_index else sorted(zh_dir.glob("*.json"))
+    hits = 0
+    for zh_file in files:
+        if not zh_file.is_file():
+            continue
+        data = json.loads(zh_file.read_text(encoding="utf-8"))
+        title = data.get("title", "")
+        for i, para in enumerate(data.get("paragraphs", [])):
+            if query in para:
+                hits += 1
+                preview = para[:70] + ("…" if len(para) > 70 else "")
+                print(f'chapter_index="{zh_file.stem}" | after_paragraph={i} | {title}')
+                print(f"  -> {preview}")
+    if hits == 0:
+        print(f"No matches found for {query!r}")
 
 
 def main() -> None:
@@ -671,12 +972,43 @@ def main() -> None:
         default=None,
         help="Optional cover image path (auto-detects cover.* if omitted)",
     )
+    pack_parser.add_argument(
+        "--illustrations",
+        type=Path,
+        default=None,
+        help="Optional illustrations mapping JSON (e.g. illustrations/mapping.json)",
+    )
+    pack_parser.add_argument(
+        "--include-extras",
+        action="store_true",
+        help="Include extra chapters (source_file=null, e.g. bunkobon side stories/afterwords)",
+    )
+
+    locate_parser = subparsers.add_parser(
+        "locate", help="Find chapter_index and after_paragraph by text snippet"
+    )
+    locate_parser.add_argument("query", type=str, help="Chinese text snippet to search for")
+    locate_parser.add_argument(
+        "--chapter",
+        type=str,
+        default=None,
+        help="Optional 4-digit chapter index (e.g. 0012) to narrow search",
+    )
 
     args = parser.parse_args()
     if args.command == "unpack":
         unpack_epub(args.epub_path, args.work_dir)
     elif args.command == "pack":
-        pack_epub(args.source_epub, args.output_epub, args.work_dir, args.cover)
+        pack_epub(
+            args.source_epub,
+            args.output_epub,
+            args.work_dir,
+            args.cover,
+            args.illustrations,
+            args.include_extras,
+        )
+    elif args.command == "locate":
+        locate_text(args.query, args.work_dir, args.chapter)
 
 
 if __name__ == "__main__":

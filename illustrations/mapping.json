@@ -1,0 +1,250 @@
+{
+  "illustrations": [
+    {
+      "enabled": true,
+      "image": "vol1/0003.png",
+      "chapter_index": "0003",
+      "after_paragraph": 24,
+      "anchor_preview": "我从树上观察着卡莉亚·巴德尼克的剑技与魔兽蛮力之间的交锋，忍不住皱起眉头。"
+    },
+    {
+      "enabled": true,
+      "image": "vol1/0007.png",
+      "chapter_index": "0007",
+      "after_paragraph": 58,
+      "anchor_preview": "阿琉艾诺一边慢慢往我肩头缠上绷带，一边用略带恼火的语气絮絮叨叨地追问。"
+    },
+    {
+      "enabled": true,
+      "image": "vol1/0010.png",
+      "chapter_index": "0010",
+      "after_paragraph": 56,
+      "anchor_preview": "惊愕。除了这个词，再无其他言语足以形容。那动作宛如历经多年千锤百炼的成果——不，…"
+    },
+    {
+      "enabled": true,
+      "image": "vol1/0021.png",
+      "chapter_index": "0021",
+      "after_paragraph": 38,
+      "anchor_preview": "不知不觉间，卡莉亚·巴德尼克反手握紧了那只手。她白皙的脸颊上浮起一抹淡淡的绯红。…"
+    },
+    {
+      "enabled": true,
+      "image": "vol1/0023.png",
+      "chapter_index": "0023",
+      "after_paragraph": 134,
+      "anchor_preview": "啊，没错。这个男人，正是未来被称为勇者、亦被称为英雄，成为拯救世界之旗帜的救世者…"
+    },
+    {
+      "enabled": true,
+      "image": "vol1/0032.png",
+      "chapter_index": "0032",
+      "after_paragraph": 93,
+      "anchor_preview": "啊，痛快，实在太痛快了！小瞧我啊？你们这帮家伙刚才不是还小瞧我吗！"
+    },
+    {
+      "enabled": true,
+      "image": "vol1/0035.png",
+      "chapter_index": "0035",
+      "after_paragraph": 27,
+      "anchor_preview": "早知如此，还不如死了算了。若是在让我看见希望之后，再将我狠狠摔进地狱深渊，那还不…"
+    },
+    {
+      "enabled": true,
+      "image": "vol1/0039.png",
+      "chapter_index": "0039",
+      "after_paragraph": 119,
+      "anchor_preview": "——没错，我都无所谓。只要你，能永远站在我这一边。"
+    },
+    {
+      "enabled": true,
+      "image": "vol2/0044.png",
+      "chapter_index": "0044",
+      "after_paragraph": 52,
+      "anchor_preview": "这样的对话到底重复过多少次了？多到我都快记不清了。看来菲亚拉特这女人起床气大得惊…"
+    },
+    {
+      "enabled": true,
+      "image": "vol2/0046.png",
+      "chapter_index": "0046",
+      "after_paragraph": 26,
+      "anchor_preview": "“还是这么不近人情啊，蜥蜴老爷。干什么？不过是看到熟人的妹妹站的地方恰好有把军刀…"
+    },
+    {
+      "enabled": true,
+      "image": "vol2/0059.png",
+      "chapter_index": "0059",
+      "after_paragraph": 78,
+      "anchor_preview": "那是狼烟——是宣告己方即将展开突击的信号，亦是决意的证明。"
+    },
+    {
+      "enabled": true,
+      "image": "vol2/0064.png",
+      "chapter_index": "0064",
+      "after_paragraph": 82,
+      "anchor_preview": "看清那一幕的，毫无疑问只有短短一瞬。或许是我看花眼了吧？在承受这一击的瞬间，我总…"
+    },
+    {
+      "enabled": true,
+      "image": "vol2/0065.png",
+      "chapter_index": "0065",
+      "after_paragraph": 106,
+      "anchor_preview": "我会为你铺平通往荣耀的道路。既然如此，你也理应向我献上相应的回报才对。卡莉亚的侧…"
+    },
+    {
+      "enabled": true,
+      "image": "vol2/0067.png",
+      "chapter_index": "0067",
+      "after_paragraph": 116,
+      "anchor_preview": "在无人察觉的细微一瞬，阿琉艾诺的嘴角极其轻微地抽动了一下。她能清晰地感觉到，一股…"
+    },
+    {
+      "enabled": true,
+      "image": "vol2/0070.png",
+      "chapter_index": "0070",
+      "after_paragraph": 28,
+      "anchor_preview": "卡莉亚带着几分炫耀，又像是故意挑衅般向菲亚拉特说道。顿时，我总觉得菲亚拉特指尖那…"
+    },
+    {
+      "enabled": true,
+      "image": "vol2/0071.png",
+      "chapter_index": "0071",
+      "after_paragraph": 90,
+      "anchor_preview": "——艾尔迪丝。精灵族的公主殿下，救世之旅的同行者，以及……最恶劣的破坏者。"
+    },
+    {
+      "enabled": true,
+      "image": "vol2/0083.png",
+      "chapter_index": "0083",
+      "after_paragraph": 140,
+      "anchor_preview": "“——一切皆是我心甘情愿，我的公主殿下。”"
+    },
+    {
+      "enabled": true,
+      "image": "vol3/0090.jpeg",
+      "chapter_index": "0090",
+      "after_paragraph": 86,
+      "anchor_preview": "“放箭——！！”"
+    },
+    {
+      "enabled": true,
+      "image": "vol3/0092.jpeg",
+      "chapter_index": "0092",
+      "after_paragraph": 70,
+      "anchor_preview": "“……哦，原来我是圣女大人啊，我倒还真不知道呢。还有，什么叫‘最后孤零零地死掉’…"
+    },
+    {
+      "enabled": true,
+      "image": "vol3/0094.jpeg",
+      "chapter_index": "0094",
+      "after_paragraph": 106,
+      "anchor_preview": "“嗯，交给我吧。你就好好看着，直到你这家伙说‘够了’为止，我都会把胜利带回来给你…"
+    },
+    {
+      "enabled": true,
+      "image": "vol3/0099.jpeg",
+      "chapter_index": "0099",
+      "after_paragraph": 80,
+      "anchor_preview": "“别道歉。你该道歉的对象不是我，笨蛋。明明是我的骑士，别干这么没出息的事。”"
+    },
+    {
+      "enabled": true,
+      "image": "vol3/0101.jpeg",
+      "chapter_index": "0101",
+      "after_paragraph": 96,
+      "anchor_preview": "“把你自己心里的那只阴沟老鼠掐死吧。然后，踩在老子前面继续走下去，英雄！这才是胜…"
+    },
+    {
+      "enabled": true,
+      "image": "vol3/0106.jpeg",
+      "chapter_index": "0106",
+      "after_paragraph": 62,
+      "anchor_preview": "“……路基斯，我说你啊，好歹是我的骑士吧。既然如此，主君既然到场了，侍立在旁才合…"
+    },
+    {
+      "enabled": true,
+      "image": "vol3/0109.jpeg",
+      "chapter_index": "0109",
+      "after_paragraph": 82,
+      "anchor_preview": "——路基斯，你是站在我这一边的，对吧。不然的话，我……"
+    },
+    {
+      "enabled": true,
+      "image": "vol3/0119.jpeg",
+      "chapter_index": "0119",
+      "after_paragraph": 54,
+      "anchor_preview": "长针刺破空气发出锐响，长剑疾走斩鸣钢铁的声音，在小巷中猛然炸响。"
+    },
+    {
+      "enabled": true,
+      "image": "vol3/0121.jpeg",
+      "chapter_index": "0121",
+      "after_paragraph": 108,
+      "anchor_preview": "原来如此。在看见她身影的瞬间，我便顿悟了。看来我此刻，正不偏不倚地撞上了最糟糕的…"
+    },
+    {
+      "enabled": true,
+      "image": "vol1/frontmatter/口絵-1.png",
+      "chapter_index": "0000",
+      "after_paragraph": 44,
+      "after_text": "",
+      "anchor_preview": "她们个个都是名震一国或一方的人物。能集结起如此豪华的阵容，足以说明这趟旅程受到了…"
+    },
+    {
+      "enabled": true,
+      "image": "vol2/frontmatter/口絵-1.png",
+      "chapter_index": "0055",
+      "after_paragraph": 215,
+      "anchor_preview": "伍德的双眼圆睁，瞳孔剧烈晃动。喉咙莫名感到一阵干渴。紧紧握着哥哥手掌的塞蕾阿尔，…"
+    },
+    {
+      "enabled": true,
+      "image": "vol3/frontmatter/口絵-1.jpeg",
+      "chapter_index": "0092",
+      "after_paragraph": 98,
+      "anchor_preview": "菲亚拉特这家伙，该不会把“这里现在可是战场”这件事从脑子里彻底剔除了吧？她今天的…"
+    },
+    {
+      "enabled": true,
+      "image": "vol1/0040_1_1.png",
+      "chapter_index": "0040_1",
+      "after_paragraph": -1,
+      "anchor_preview": "第1卷番外『その手に幸福がありし頃』标题衬页（章首，待翻译后设 enabled=true）"
+    },
+    {
+      "enabled": true,
+      "image": "vol1/0040_1_2.png",
+      "chapter_index": "0040_1",
+      "after_paragraph": 62,
+      "anchor_preview": "第1卷番外『その手に幸福がありし頃』插图（待翻译后设 enabled=true）"
+    },
+    {
+      "enabled": true,
+      "image": "vol1/0040_2.png",
+      "chapter_index": "0040_2",
+      "after_paragraph": -1,
+      "anchor_preview": "第1卷番外『気高き銀猫』标题衬页（章首，待翻译后设 enabled=true）"
+    },
+    {
+      "enabled": true,
+      "image": "vol2/0086_1.png",
+      "chapter_index": "0086_1",
+      "after_paragraph": -1,
+      "anchor_preview": "第2卷番外『微睡の価値』标题衬页（章首，待翻译后设 enabled=true）"
+    },
+    {
+      "enabled": true,
+      "image": "vol2/0086_2.png",
+      "chapter_index": "0086_2",
+      "after_paragraph": -1,
+      "anchor_preview": "第2卷番外『聖女の憂い』标题衬页（章首，待翻译后设 enabled=true）"
+    },
+    {
+      "enabled": true,
+      "image": "vol3/0121_1.jpeg",
+      "chapter_index": "0121_1",
+      "after_paragraph": -1,
+      "anchor_preview": "第3卷番外『かくも偉大なる者』标题衬页（章首，待润色并支持新增章节打包后设 enabled=true）"
+    }
+  ]
+}
