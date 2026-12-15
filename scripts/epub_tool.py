@@ -21,6 +21,7 @@ ARC_EPISODE_RE = re.compile(
 )
 SPECIAL_ARC_EPISODE_RE = re.compile(r"^(序章|次章|终章|終章)\s+(.+)$")
 EPISODE_ONLY_RE = re.compile(r"^第[一二三四五六七八九十百千万零两0-9]+[話话]")
+EXTRA_VOL_RE = re.compile(r"^(第[一二三四五六七八九十]+卷)\s*(.+)$")
 NAV_TOC_STYLE = """    <style type="text/css">
       nav#toc ol {
         list-style: none;
@@ -226,21 +227,35 @@ def _build_toc_tree(
     """Group flat (href, title) items into a 2-level tree: [(title, href, children)]."""
     tree: list[tuple[str, str, list[tuple[str, str]]]] = []
     current_arc: tuple[str, str, list[tuple[str, str]]] | None = None
+    current_extra: tuple[str, str, list[tuple[str, str]]] | None = None
 
     for href, title in flat_items:
         arc_match = ARC_EPISODE_RE.match(title)
         if arc_match:
             arc_title, ep_title = arc_match.group(1).strip(), arc_match.group(2).strip()
+            current_extra = None
             current_arc = (arc_title, href, [(ep_title, href)])
             tree.append(current_arc)
         elif special_match := SPECIAL_ARC_EPISODE_RE.match(title):
             arc_title, ep_title = special_match.group(1).strip(), special_match.group(2).strip()
             current_arc = None
+            current_extra = None
             tree.append((arc_title, href, [(ep_title, href)]))
         elif current_arc is not None and EPISODE_ONLY_RE.match(title):
+            current_extra = None
             current_arc[2].append((title, href))
+        elif extra_match := EXTRA_VOL_RE.match(title):
+            vol_label, sub_title = extra_match.group(1).strip(), extra_match.group(2).strip()
+            group_title = f"{vol_label} 文库额外内容"
+            current_arc = None
+            if current_extra is not None and current_extra[0] == group_title:
+                current_extra[2].append((sub_title, href))
+            else:
+                current_extra = (group_title, href, [(sub_title, href)])
+                tree.append(current_extra)
         else:
             current_arc = None
+            current_extra = None
             tree.append((title, href, []))
 
     return tree
