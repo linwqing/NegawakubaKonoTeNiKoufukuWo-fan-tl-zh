@@ -68,7 +68,7 @@
 
 ### 1. 直接阅读
 
-- **从 GitHub Releases 下载（推荐）**：前往 [Releases 页面](https://github.com/linwanqing1025-coder/NegawakubaKonoTeNiKoufukuWo-fan-tl-zh/releases) 下载对应版本的 EPUB 文件。由于 GitHub Releases 附件不支持纯中文文件名（会自动被过滤重命名为 `default.epub`），Release 中的文件均采用英文命名：
+- **从 GitHub Releases 下载（推荐）**：前往 [Releases 页面](https://github.com/linwqing/NegawakubaKonoTeNiKoufukuWo-fan-tl-zh/releases) 下载对应版本的 EPUB 文件。由于 GitHub Releases 附件不支持纯中文文件名（会自动被过滤重命名为 `default.epub`），Release 中的文件均采用英文命名：
   - `Negawakuba-zh-v<版本号>-web.epub`：**纯 Web 版**（仅含封面、全书正文与折叠中文目录，体积轻量，约 7.1 MB）
   - `Negawakuba-zh-v<版本号>-illustrated.epub`：**插图完整版**（含文库版第 1～3 卷彩插、黑白插图及番外特典，约 39.7 MB）
 - **从仓库根目录下载**：也可直接下载根目录的 [`愿这双手捧起幸福.epub`](./愿这双手捧起幸福.epub) 或 [`愿这双手捧起幸福（插图版）.epub`](./愿这双手捧起幸福（插图版）.epub)，导入任意支持 EPUB 格式的阅读器即可阅读。
