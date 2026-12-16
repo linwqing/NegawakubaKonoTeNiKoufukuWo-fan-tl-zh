@@ -12,6 +12,7 @@ venv/
 # Unpacked intermediate EPUB & test builds
 work/raw_epub/
 bunkobon/
+release/
 test_*.epub
 *.tmp
 *.bak

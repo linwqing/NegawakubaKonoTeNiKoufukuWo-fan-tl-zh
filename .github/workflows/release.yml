@@ -1,0 +1,48 @@
+name: Build and Publish EPUB Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - '[0-9]*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Normalize version tag
+        id: meta
+        shell: bash
+        run: |
+          RAW_TAG="${GITHUB_REF_NAME}"
+          CLEAN_TAG="${RAW_TAG#v}"
+          echo "raw_tag=${RAW_TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=v${CLEAN_TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Web and Illustrated EPUBs
+        shell: bash
+        run: |
+          mkdir -p dist
+          python scripts/epub_tool.py pack "願わくばこの手に幸福を - ショーン田中.epub" "dist/Negawakuba-zh-${{ steps.meta.outputs.version }}-web.epub"
+          python scripts/epub_tool.py pack "願わくばこの手に幸福を - ショーン田中.epub" "dist/Negawakuba-zh-${{ steps.meta.outputs.version }}-illustrated.epub" --illustrations illustrations/mapping.json --include-extras
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.raw_tag }}
+          name: "愿这双手捧起幸福 ${{ steps.meta.outputs.version }}"
+          generate_release_notes: true
+          files: |
+            dist/Negawakuba-zh-${{ steps.meta.outputs.version }}-web.epub
+            dist/Negawakuba-zh-${{ steps.meta.outputs.version }}-illustrated.epub
